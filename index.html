@@ -2,12 +2,12 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Akash Pay Pro - শীলমন্দি ক্যাবল নেটওয়ার্ক</title>
 <style>
 *{box-sizing:border-box;font-family:sans-serif;margin:0;padding:0}
 body{background:#f1f5f9;color:#1e293b;padding-bottom:75px}
-.hdr{background:linear-gradient(135deg,#0f4c81,#0d9488);color:#fff;padding:15px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.hdr{background:linear-gradient(135deg,#0f4c81,#0d9488);color:#fff;padding:15px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20}
 .hdr h1{font-size:18px}.hdr small{font-size:11px;opacity:.9;display:block}
 .icon-btn{background:rgba(255,255,255,.2);border:none;color:#fff;padding:8px 12px;border-radius:8px;font-size:18px;cursor:pointer;position:relative}
 .badge{position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;font-size:10px;padding:2px 5px;border-radius:10px}
@@ -28,14 +28,13 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 .tab.act{background:#0f4c81;color:#fff}
 .c-row{display:flex;align-items:center;justify-content:space-between;padding:12px;background:#fff;border-radius:10px;margin-bottom:8px;box-shadow:0 1px 4px rgba(0,0,0,.05);cursor:pointer}
 .av{width:38px;height:38px;border-radius:50%;background:#0d9488;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;margin-right:10px;flex-shrink:0}
-.new-tag{background:#22c55e;color:#fff;font-size:10px;padding:2px 6px;border-radius:6px;margin-left:5px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;display:none;align-items:center;justify-content:center;padding:15px}
 .m-box{background:#fff;width:100%;max-width:400px;border-radius:14px;overflow:hidden;max-height:90vh;overflow-y:auto}
 .m-hdr{background:#0f4c81;color:#fff;padding:15px;display:flex;justify-content:space-between;align-items:center}
 .m-body{padding:15px;font-size:14px;line-height:1.7}
 .receipt{background:#fff;border:1px dashed #334155;padding:15px;font-family:monospace;font-size:13px;line-height:1.5;white-space:pre-wrap}
 .lock{position:fixed;inset:0;background:#0f4c81;color:#fff;z-index:2000;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
-.bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #cbd5e1;display:flex;z-index:30;box-shadow:0 -2px 8px rgba(0,0,0,.08)}
+.bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #cbd5e1;display:flex;z-index:30}
 .bnav button{flex:1;padding:10px 4px;border:none;background:none;font-size:11px;font-weight:bold;color:#475569;cursor:pointer}
 @media print{body *{visibility:hidden}.receipt,.receipt *{visibility:visible}.receipt{position:fixed;left:0;top:0;width:100%;border:none}}
 </style>
@@ -43,20 +42,20 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 <body>
 
 <div id="lockScreen" class="lock">
-  <h2>🔒 Akash Pay Pro</h2><p style="margin:8px 0 20px">অ্যাপ আনলক করুন</p>
-  <input type="password" id="unlockPin" placeholder="পাসওয়ার্ড / পিন লিখুন" style="max-width:260px;text-align:center">
+  <h2>🔒 Akash Pay Pro</h2><p style="margin:8px 0 20px">পিন দিয়ে আনলক করুন</p>
+  <input type="password" id="unlockPin" placeholder="পিন লিখুন" style="max-width:260px;text-align:center">
   <button class="btn btn-t" style="max-width:260px" onclick="checkUnlock()">আনলক করুন</button>
 </div>
 
 <div class="hdr">
   <div style="display:flex;align-items:center;gap:10px">
-    <button class="icon-btn" onclick="document.getElementById('sideMenu').style.display='block'">☰</button>
+    <button class="icon-btn" onclick="openMenu()">☰</button>
     <div><h1>Akash Pay Pro</h1><small>শীলমন্দি ক্যাবল নেটওয়ার্ক</small></div>
   </div>
-  <button class="icon-btn" onclick="go('notif')">🔔<span id="nBadge" class="badge">0</span></button>
+  <button class="icon-btn" onclick="go('notif')">🔔<span id="nBadge" class="badge">1</span></button>
 </div>
 
-<div id="sideMenu" class="side" onclick="if(event.target===this)this.style.display='none'">
+<div id="sideMenu" class="side" onclick="if(event.target===this)closeMenu()">
   <div class="menu">
     <div class="m-top"><h3>মো: আকাশ</h3><small>শীলমন্দি ক্যাবল নেটওয়ার্ক (কালেক্টর)</small></div>
     <div class="m-item" onclick="go('dash')">📊 ড্যাশবোর্ড</div>
@@ -97,7 +96,7 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 <div id="pg-areas" class="pg"><div class="card"><h3>এরিয়া তালিকা (১১টি)</h3><div id="areaList" style="margin-top:10px"></div></div></div>
 
 <div id="pg-custs" class="pg">
-  <input type="text" id="srch" placeholder="🔍 নাম, আইডি বা মোবাইল নম্বর খুঁজুন..." oninput="renderCusts()">
+  <input type="text" id="srch" placeholder="🔍 নাম, আইডি বা মোবাইল খুঁজুন..." oninput="renderCusts()">
   <select id="areaFilt" onchange="renderCusts()"><option value="">সকল এরিয়া</option></select>
   <div class="tabs">
     <button class="tab act" onclick="setTab('due',this)">বকেয়া</button>
@@ -127,26 +126,25 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
       <h3>সর্বশেষ বিলের রসিদ</h3>
-      <button class="btn btn-o" style="width:auto;padding:6px 10px" onclick="connectBT()">📶 Bluetooth কানেক্ট</button>
+      <button class="btn btn-o" style="width:auto;padding:6px 10px" onclick="connectBT()">📶 Bluetooth</button>
     </div>
     <div id="receiptBox" class="receipt">এখনো কোনো বিল কাটা হয়নি।</div>
     <div class="grid2" style="margin-top:12px">
-      <button class="btn btn-p" onclick="printReceipt()">🖨️ বিল প্রিন্ট</button>
+      <button class="btn btn-p" onclick="window.print()">🖨️ বিল প্রিন্ট</button>
       <a id="smsBtn" class="btn btn-t" href="#">📩 গ্রাহককে SMS</a>
     </div>
   </div>
 </div>
 
 <div id="pg-dep" class="pg"><div class="card"><h3>ডিপোজিট রিপোর্ট</h3><div id="depList" style="margin-top:10px"></div></div></div>
-<div id="pg-notif" class="pg"><div class="card"><h3>নোটিফিকেশন (নতুন গ্রাহক ও বিল)</h3><div id="notifList" style="margin-top:10px"></div></div></div>
+<div id="pg-notif" class="pg"><div class="card"><h3>নোটিফিকেশন</h3><div id="notifList" style="margin-top:10px"></div></div></div>
 
 <div id="pg-guide" class="pg">
   <div class="card" style="line-height:1.8">
-    <h3>📖 অ্যাপ ব্যবহারের সহজ নিয়ম</h3>
-    <p><b>১. নতুন গ্রাহক যোগ:</b> নতুন গ্রাহক মেনুতে গিয়ে নাম, আইডি ও নম্বর দিলে আজকের তারিখসহ সেভ হবে ও নোটিফিকেশন আসবে।</p>
-    <p><b>২. বিল কাটা ও SMS:</b> গ্রাহকের নামে ক্লিক করে বিল জমা দিন চাপলে অটো ব্যালেন্স বাড়বে ও গ্রাহকের নম্বরে মেসেজ পাঠানোর বাটন আসবে।</p>
-    <p><b>৩. ব্লুটুথ প্রিন্ট:</b> মোবাইলের ব্লুটুথ অন করে Bluetooth কানেক্ট চাপুন, প্রিন্টার সিলেক্ট করে বিল প্রিন্ট দিন।</p>
-    <p><b>৪. ডেটা ব্যাকআপ:</b> সেটিংস থেকে Export চেপে সব হিসাব কপি করে রাখুন যাতে কখনো না হারায়।</p>
+    <h3>📖 ব্যবহারের নিয়ম</h3>
+    <p><b>১. নতুন গ্রাহক:</b> নতুন গ্রাহক মেনুতে নাম ও আইডি দিয়ে সেভ করুন।</p>
+    <p><b>২. বিল কাটা:</b> গ্রাহকের নামে ক্লিক করে বিল জমা দিন।</p>
+    <p><b>৩. ব্যাকআপ:</b> সেটিংস থেকে Export চেপে ডেটা কপি রাখুন।</p>
   </div>
 </div>
 
@@ -154,7 +152,20 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
   <div class="card">
     <h3>🔒 সিকিউরিটি সেটিংস</h3>
     <select id="lockType" onchange="saveLock()">
-      <option value="none">কোনো লক নেই (সরাসরি ওপেন)</option>
-      <option value="pass">পাসওয়ার্ড / পিন লক</option>
+      <option value="none">কোনো লক নেই</option>
+      <option value="pass">পিন লক চালু করুন</option>
     </select>
-    <input type="text" id="setPin" placeholder="নতুন পাসওয়ার্ড/পিন দিন (যেমন: 1234)">
+    <input type="text" id="setPin" placeholder="নতুন পিন দিন (যেমন: 1234)">
+    <button class="btn btn-p" onclick="saveLock()">সেভ করুন</button>
+  </div>
+  <div class="card">
+    <h3>💾 ডেটা ব্যাকআপ ও রিস্টোর</h3>
+    <div class="grid2">
+      <button class="btn btn-t" onclick="exportData()">📤 Export</button>
+      <button class="btn btn-o" onclick="importData()">📥 Import</button>
+    </div>
+    <textarea id="backupBox" rows="3" placeholder="ব্যাকআপ কোড..." style="margin-top:10px"></textarea>
+    <button class="btn btn-r" style="margin-top:8px" onclick="resetApp()">⚠️ অ্যাপ রিসেট করুন</button>
+  </div>
+</div>
+
