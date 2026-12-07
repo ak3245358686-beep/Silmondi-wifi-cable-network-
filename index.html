@@ -97,7 +97,6 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
   <div id="custSummary" style="font-size:13px;font-weight:bold;margin-bottom:8px;color:#0f4c81"></div>
   <div id="custList"></div>
 </div>
-
 <div id="pg-add" class="pg">
   <div class="card">
     <h3>নতুন গ্রাহক যোগ করুন</h3>
@@ -184,3 +183,101 @@ function saveDB() {
 function go(page) {
   document.querySelectorAll('.pg').forEach(p => p.classList.remove('act'));
   let target = document.getElementById('pg-' + page);
+  if(target) target.classList.add('act');
+  document.getElementById('sideMenu').style.display = 'none';
+  if(page === 'custs') renderCusts();
+  if(page === 'areas') renderAreas();
+  if(page === 'dep') renderDeps();
+  if(page === 'notif') renderNotifs();
+}
+
+function updateUI() {
+  document.getElementById('dBal').innerText = db.bal;
+  document.getElementById('dToday').innerText = db.today;
+  document.getElementById('dDep').innerText = db.depTotal;
+  document.getElementById('nBadge').innerText = db.notifs.length;
+  document.getElementById('receiptBox').innerText = db.lastReceipt;
+  if(db.lastPhone) document.getElementById('smsBtn').href = "sms:" + db.lastPhone + "?body=" + encodeURIComponent(db.lastReceipt);
+  document.getElementById('recentList').innerHTML = db.recents.length ? db.recents.slice(0,8).map(r => `<div style="padding:6px 0;border-bottom:1px solid #f1f5f9">${r}</div>`).join('') : 'কোনো লেনদেন নেই';
+}
+
+function initAreas() {
+  let opts = AREAS.map(a => `<option value="${a}">${a}</option>`).join('');
+  document.getElementById('cArea').innerHTML = opts;
+  document.getElementById('areaFilt').innerHTML = '<option value="">সকল এরিয়া</option>' + opts;
+}
+
+function renderAreas() {
+  document.getElementById('areaList').innerHTML = AREAS.map(a => {
+    let list = db.custs.filter(c => c.area === a);
+    let due = list.reduce((s, c) => s + Number(c.due), 0);
+    return `<div class="c-row" onclick="document.getElementById('areaFilt').value='${a}';go('custs')"><div><b>${a}</b><br><small>গ্রাহক: ${list.length} জন</small></div><div style="color:#ef4444;font-weight:bold">৳${due}</div></div>`;
+  }).join('');
+}
+
+function setTab(tab, btn) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('act'));
+  btn.classList.add('act');
+  renderCusts();
+}
+
+function renderCusts() {
+  let q = document.getElementById('srch').value.toLowerCase();
+  let area = document.getElementById('areaFilt').value;
+  let filtered = db.custs.filter(c => (c.name.toLowerCase().includes(q) || c.id.toLowerCase().includes(q) || c.phone.includes(q)) && (area === "" || c.area === area) && (currentTab === 'all' ? true : (currentTab === 'due' ? c.due > 0 : c.due <= 0)));
+  let totalDue = filtered.reduce((s, c) => s + Number(c.due), 0);
+  document.getElementById('custSummary').innerText = `তালিকায়: ${filtered.length} জন | মোট বকেয়া: ৳${totalDue}`;
+  document.getElementById('custList').innerHTML = filtered.map(c => {
+    let idx = db.custs.indexOf(c);
+    return `<div class="c-row" onclick="openCustModal(${idx})"><div style="display:flex;align-items:center"><div class="av">${c.name.charAt(0)}</div><div><b>${c.name}</b><div style="font-size:12px;color:#64748b">${c.id} | ${c.phone}</div></div></div><div style="text-align:right;font-weight:bold;color:${c.due>0?'#ef4444':'#22c55e'}">৳${c.due}</div></div>`;
+  }).join('') || '<p style="text-align:center;padding:20px;color:#64748b">কোনো গ্রাহক নেই</p>';
+}
+
+function saveCustomer() {
+  let id = document.getElementById('cId').value.trim(), name = document.getElementById('cName').value.trim(), phone = document.getElementById('cPhone').value.trim();
+  if(!id || !name || !phone) return alert("আইডি, নাম ও মোবাইল দিন!");
+  db.custs.unshift({id, name, phone, addr: document.getElementById('cAddr').value, area: document.getElementById('cArea').value, fee: Number(document.getElementById('cFee').value)||0, due: Number(document.getElementById('cDue').value)||0});
+  db.notifs.unshift(`➕ নতুন গ্রাহক: ${name} (${id})`);
+  saveDB(); alert("✅ গ্রাহক সেভ হয়েছে!"); go('custs');
+}
+
+function openCustModal(idx) {
+  let c = db.custs[idx];
+  document.getElementById('mTitle').innerText = `${c.name} (${c.id})`;
+  document.getElementById('mBody').innerHTML = `<p><b>মোবাইল:</b> ${c.phone}</p><p><b>এরিয়া:</b> ${c.area}</p><p><b>মাসিক বিল:</b> ৳${c.fee}</p><p style="color:#ef4444;font-weight:bold;margin:8px 0">বর্তমান বকেয়া: ৳${c.due}</p><input type="number" id="payAmt" value="${c.due>0?c.due:c.fee}"><button class="btn btn-t" onclick="collectBill(${idx})">💰 বিল জমা দিন</button><button class="btn btn-r" style="margin-top:8px" onclick="if(confirm('মুছে ফেলবেন?')){db.custs.splice(${idx},1);saveDB();document.getElementById('cModal').style.display='none';renderCusts()}">🗑️ মুছুন</button>`;
+  document.getElementById('cModal').style.display = 'flex';
+}
+
+function collectBill(idx) {
+  let c = db.custs[idx], paid = Number(document.getElementById('payAmt').value);
+  if(paid <= 0) return alert("সঠিক টাকা লিখুন!");
+  c.due = Math.max(0, c.due - paid); db.bal += paid; db.today += paid;
+  let d = new Date().toLocaleString('bn-BD');
+  db.lastReceipt = `শীলমন্দি ক্যাবল নেটওয়ার্ক\nতারিখ: ${d}\nআইডি: ${c.id}\nনাম: ${c.name}\nজমা: ৳${paid}\nবকেয়া: ৳${c.due}\nকালেক্টর: মো: আকাশ`;
+  db.lastPhone = c.phone;
+  db.recents.unshift(`✅ ৳${paid} আদায় - ${c.name}`);
+  db.notifs.unshift(`💰 বিল আদায়: ${c.name} - ৳${paid}`);
+  saveDB(); document.getElementById('cModal').style.display = 'none'; go('last');
+}
+
+function addMonthlyBill() {
+  if(confirm("সবার বকেয়ায় মাসিক বিল যোগ করবেন?")) {
+    db.custs.forEach(c => c.due = Number(c.due) + Number(c.fee));
+    saveDB(); alert("✅ সবার বিল যোগ হয়েছে!");
+  }
+}
+
+function addDeposit() {
+  let amt = Number(document.getElementById('depAmt').value);
+  if(amt <= 0 || amt > db.bal) return alert("সঠিক পরিমাণ লিখুন!");
+  db.bal -= amt; db.depTotal += amt;
+  db.deps.unshift({amt, date: new Date().toLocaleString('bn-BD')});
+  db.recents.unshift(`🏦 ৳${amt} ডিপোজিট`);
+  document.getElementById('depAmt').value = ''; saveDB(); alert("✅ ডিপোজিট জমা হয়েছে!");
+}
+
+function renderDeps() { document.getElementById('depList').innerHTML = db.deps.map(d => `<div class="c-row"><div><b>ডিপোজিট</b><br><small>${d.date}</small></div><b>৳${d.amt}</b></div>`).join('') || 'কোনো ডিপোজিট নেই'; }
+function renderNotifs() { document.getElementById('notifList').innerHTML = db.notifs.map(n => `<div style="padding:10px;border-bottom:1px solid #f1f5f9">${n}</div>`).join(''); }
+function exportData() { let s = JSON.stringify(db); document.getElementById('backupBox').value = s; navigator.clipboard.writeText(s); alert("✅ কপি হয়েছে!"); }
+function importData() { try { db = JSON.parse(document.getElementById('backupBox').value); saveDB(); alert("✅ রিস্টোর হয়েছে!"); } catch(e) { alert("❌ ভুল কোড!"); } }
