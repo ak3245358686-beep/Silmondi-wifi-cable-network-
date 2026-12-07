@@ -31,7 +31,7 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 .new-tag{background:#22c55e;color:#fff;font-size:10px;padding:2px 6px;border-radius:6px;margin-left:5px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;display:none;align-items:center;justify-content:center;padding:15px}
 .m-box{background:#fff;width:100%;max-width:400px;border-radius:14px;overflow:hidden;max-height:90vh;overflow-y:auto}
-.m-hdr{background:#0f4c81;color:#fff;padding:15px}
+.m-hdr{background:#0f4c81;color:#fff;padding:15px;display:flex;justify-content:space-between;align-items:center}
 .m-body{padding:15px;font-size:14px;line-height:1.7}
 .receipt{background:#fff;border:1px dashed #334155;padding:15px;font-family:monospace;font-size:13px;line-height:1.5;white-space:pre-wrap}
 .lock{position:fixed;inset:0;background:#0f4c81;color:#fff;z-index:2000;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
@@ -44,9 +44,8 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 
 <div id="lockScreen" class="lock">
   <h2>🔒 Akash Pay Pro</h2><p style="margin:8px 0 20px">অ্যাপ আনলক করুন</p>
-  <input type="password" id="unlockPin" placeholder="পাসওয়ার্ড / প্যাটার্ন লিখুন" style="max-width:260px;text-align:center">
+  <input type="password" id="unlockPin" placeholder="পাসওয়ার্ড / পিন লিখুন" style="max-width:260px;text-align:center">
   <button class="btn btn-t" style="max-width:260px" onclick="checkUnlock()">আনলক করুন</button>
-  <button id="bioBtn" class="btn btn-o" style="max-width:260px;margin-top:10px;display:none" onclick="bioUnlock()">👆 ফিঙ্গারপ্রিন্ট দিয়ে খুলুন</button>
 </div>
 
 <div class="hdr">
@@ -95,7 +94,7 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
   <div class="card"><h4>সাম্প্রতিক লেনদেন</h4><div id="recentList" style="margin-top:8px;font-size:13px;color:#64748b">কোনো লেনদেন নেই</div></div>
 </div>
 
-<div id="pg-areas" class="pg"><div class="card"><h3>এরিয়া তালিকা</h3><div id="areaList" style="margin-top:10px"></div></div></div>
+<div id="pg-areas" class="pg"><div class="card"><h3>এরিয়া তালিকা (১১টি)</h3><div id="areaList" style="margin-top:10px"></div></div></div>
 
 <div id="pg-custs" class="pg">
   <input type="text" id="srch" placeholder="🔍 নাম, আইডি বা মোবাইল নম্বর খুঁজুন..." oninput="renderCusts()">
@@ -156,4 +155,6 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
     <h3>🔒 সিকিউরিটি সেটিংস</h3>
     <select id="lockType" onchange="saveLock()">
       <option value="none">কোনো লক নেই (সরাসরি ওপেন)</option>
-      <option value="pass">পাসওয়ার্ড / প্যাটার্ন লক</option>
+      <option value="pass">পাসওয়ার্ড / পিন লক</option>
+    </select>
+    <input type="text" id="setPin" placeholder="নতুন পাসওয়ার্ড/পিন দিন (যেমন: 1234)">
