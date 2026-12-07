@@ -1,3 +1,4 @@
+html
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -35,20 +36,19 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 .receipt{background:#fff;border:1px dashed #334155;padding:15px;font-family:monospace;font-size:13px;white-space:pre-wrap}
 .bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #cbd5e1;display:flex;z-index:30}
 .bnav button{flex:1;padding:10px 4px;border:none;background:none;font-size:11px;font-weight:bold;color:#475569;cursor:pointer}
-@media print{body *{visibility:hidden}.receipt,.receipt *{visibility:visible}.receipt{position:fixed;left:0;top:0;width:100%;border:none}}
 </style>
 </head>
 <body>
 
 <div class="hdr">
   <div style="display:flex;align-items:center;gap:10px">
-    <button class="icon-btn" onclick="openMenu()">☰</button>
+    <button class="icon-btn" id="menuBtn">☰</button>
     <div><h1>Akash Pay Pro</h1><small>শীলমন্দি ক্যাবল নেটওয়ার্ক</small></div>
   </div>
   <button class="icon-btn" onclick="go('notif')">🔔<span id="nBadge" class="badge">1</span></button>
 </div>
 
-<div id="sideMenu" class="side" onclick="closeMenu(event)">
+<div id="sideMenu" class="side">
   <div class="menu">
     <div class="m-top"><h3>মো: আকাশ</h3><small>শীলমন্দি ক্যাবল নেটওয়ার্ক</small></div>
     <div class="m-item" onclick="go('dash')">📊 ড্যাশবোর্ড</div>
@@ -139,9 +139,9 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
   </div>
 </div>
 
-<div id="cModal" class="modal" onclick="if(event.target===this)this.style.display='none'">
+<div id="cModal" class="modal">
   <div class="m-box">
-    <div class="m-hdr"><h4 id="mTitle">গ্রাহকের তথ্য</h4><button onclick="document.getElementById('cModal').style.display='none'" style="background:none;border:none;color:#fff;font-size:18px">✖</button></div>
+    <div class="m-hdr"><h4 id="mTitle">গ্রাহকের তথ্য</h4><button id="closeModalBtn" style="background:none;border:none;color:#fff;font-size:18px">✖</button></div>
     <div class="m-body" id="mBody"></div>
   </div>
 </div>
@@ -156,28 +156,32 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 <script>
 const AREAS = ["এরিয়া ১ - শীলমন্দি বাজার","এরিয়া ২ - উত্তর পাড়া","এরিয়া ৩ - দক্ষিণ পাড়া","এরিয়া ৪ - পূর্ব পাড়া","এরিয়া ৫ - পশ্চিম পাড়া","এরিয়া ৬ - স্কুল রোড","এরিয়া ৭ - মসজিদ মহল্লা","এরিয়া ৮ - নতুন বাজার","এরিয়া ৯ - স্টেশন রোড","এরিয়া ১০ - কলেজ পাড়া","এরিয়া ১১ - অন্যান্য"];
 
-let db;
-try {
-  db = JSON.parse(localStorage.getItem('akashPayV2'));
-} catch(e) { db = null; }
-
-if (!db || !Array.isArray(db.custs)) {
-  db = {
-    bal: 41800, today: 0, depTotal: 0,
-    custs: [{id:"NET-101", name:"মোঃ করিম উদ্দিন", phone:"01811000000", addr:"শীলমন্দি বাজার", area:AREAS[0], fee:500, due:500}],
-    deps: [], notifs: ["অ্যাপ সফলভাবে চালু হয়েছে!"], recents: [],
-    lastReceipt: "এখনো কোনো বিল কাটা হয়নি।", lastPhone: ""
-  };
-}
+let db = JSON.parse(localStorage.getItem('akashPayV3') || 'null') || {
+  bal: 41800, today: 0, depTotal: 0,
+  custs: [{id:"NET-101", name:"মোঃ করিম উদ্দিন", phone:"01811000000", addr:"শীলমন্দি বাজার", area:AREAS[0], fee:500, due:500}],
+  deps: [], notifs: ["অ্যাপ সফলভাবে চালু হয়েছে!"], recents: [],
+  lastReceipt: "এখনো কোনো বিল কাটা হয়নি।", lastPhone: ""
+};
 
 let currentTab = 'due';
 
-function openMenu() { document.getElementById('sideMenu').style.display = 'block'; }
-function closeMenu(e) { if(e.target.id === 'sideMenu') document.getElementById('sideMenu').style.display = 'none'; }
+document.getElementById('menuBtn').addEventListener('click', function() {
+  document.getElementById('sideMenu').style.display = 'block';
+});
+
+document.getElementById('sideMenu').addEventListener('click', function(e) {
+  if(e.target.id === 'sideMenu') this.style.display = 'none';
+});
+
+document.getElementById('closeModalBtn').addEventListener('click', function() {
+  document.getElementById('cModal').style.display = 'none';
+});
 
 function saveDB() {
-  localStorage.setItem('akashPayV2', JSON.stringify(db));
+  localStorage.setItem('akashPayV3', JSON.stringify(db));
   updateUI();
 }
 
 function go(page) {
+  document.querySelectorAll('.pg').forEach(p => p.classList.remove('act'));
+  let target = document.getElementById
