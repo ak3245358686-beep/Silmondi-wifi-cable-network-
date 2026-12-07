@@ -2,8 +2,8 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Akash Pay Pro - শীলমন্দি ক্যাবল নেটওয়ার্ক</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akash Pay Pro</title>
 <style>
 *{box-sizing:border-box;font-family:sans-serif;margin:0;padding:0}
 body{background:#f1f5f9;color:#1e293b;padding-bottom:75px}
@@ -29,23 +29,16 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 .c-row{display:flex;align-items:center;justify-content:space-between;padding:12px;background:#fff;border-radius:10px;margin-bottom:8px;box-shadow:0 1px 4px rgba(0,0,0,.05);cursor:pointer}
 .av{width:38px;height:38px;border-radius:50%;background:#0d9488;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;margin-right:10px;flex-shrink:0}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;display:none;align-items:center;justify-content:center;padding:15px}
-.m-box{background:#fff;width:100%;max-width:400px;border-radius:14px;overflow:hidden;max-height:90vh;overflow-y:auto}
-.m-hdr{background:#0f4c81;color:#fff;padding:15px;display:flex;justify-content:space-between;align-items:center}
+.m-box{background:#fff;width:100%;max-width:400px;border-radius:14px;overflow:hidden}
+.m-hdr{background:#0f4c81;color:#fff;padding:15px;display:flex;justify-content:space-between}
 .m-body{padding:15px;font-size:14px;line-height:1.7}
-.receipt{background:#fff;border:1px dashed #334155;padding:15px;font-family:monospace;font-size:13px;line-height:1.5;white-space:pre-wrap}
-.lock{position:fixed;inset:0;background:#0f4c81;color:#fff;z-index:2000;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+.receipt{background:#fff;border:1px dashed #334155;padding:15px;font-family:monospace;font-size:13px;white-space:pre-wrap}
 .bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #cbd5e1;display:flex;z-index:30}
 .bnav button{flex:1;padding:10px 4px;border:none;background:none;font-size:11px;font-weight:bold;color:#475569;cursor:pointer}
 @media print{body *{visibility:hidden}.receipt,.receipt *{visibility:visible}.receipt{position:fixed;left:0;top:0;width:100%;border:none}}
 </style>
 </head>
 <body>
-
-<div id="lockScreen" class="lock">
-  <h2>🔒 Akash Pay Pro</h2><p style="margin:8px 0 20px">পিন দিয়ে আনলক করুন</p>
-  <input type="password" id="unlockPin" placeholder="পিন লিখুন" style="max-width:260px;text-align:center">
-  <button class="btn btn-t" style="max-width:260px" onclick="checkUnlock()">আনলক করুন</button>
-</div>
 
 <div class="hdr">
   <div style="display:flex;align-items:center;gap:10px">
@@ -55,9 +48,9 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
   <button class="icon-btn" onclick="go('notif')">🔔<span id="nBadge" class="badge">1</span></button>
 </div>
 
-<div id="sideMenu" class="side" onclick="if(event.target===this)closeMenu()">
+<div id="sideMenu" class="side" onclick="closeMenu(event)">
   <div class="menu">
-    <div class="m-top"><h3>মো: আকাশ</h3><small>শীলমন্দি ক্যাবল নেটওয়ার্ক (কালেক্টর)</small></div>
+    <div class="m-top"><h3>মো: আকাশ</h3><small>শীলমন্দি ক্যাবল নেটওয়ার্ক</small></div>
     <div class="m-item" onclick="go('dash')">📊 ড্যাশবোর্ড</div>
     <div class="m-item" onclick="go('areas')">📍 এরিয়া (১১টি)</div>
     <div class="m-item" onclick="go('custs')">👥 গ্রাহক তালিকা</div>
@@ -65,14 +58,13 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
     <div class="m-item" onclick="go('last')">🧾 সর্বশেষ বিল ও প্রিন্ট</div>
     <div class="m-item" onclick="go('dep')">💰 ডিপোজিট রিপোর্ট</div>
     <div class="m-item" onclick="go('notif')">🔔 নোটিফিকেশন</div>
-    <div class="m-item" onclick="go('guide')">📖 ব্যবহারের নিয়ম</div>
     <div class="m-item" onclick="go('set')">⚙️ সেটিংস ও ব্যাকআপ</div>
   </div>
 </div>
 
 <div id="pg-dash" class="pg act">
   <div class="card bal-card">
-    <small>মোট ব্যালেন্স (অটো হিসাব)</small>
+    <small>মোট ব্যালেন্স</small>
     <div class="bal-amt">৳<span id="dBal">41800</span></div>
     <div class="grid2" style="border-top:1px solid rgba(255,255,255,.2);padding-top:10px;margin-top:8px">
       <div><small>আজকের কালেকশন</small><div style="font-size:18px;font-weight:bold">৳<span id="dToday">0</span></div></div>
@@ -81,7 +73,7 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
   </div>
   <div class="grid2" style="margin-bottom:12px">
     <button class="btn btn-t" onclick="go('add')">➕ নতুন গ্রাহক</button>
-    <button class="btn btn-p" onclick="addMonthlyBill()">📅 নতুন মাসের বিল যোগ</button>
+    <button class="btn btn-p" onclick="addMonthlyBill()">📅 নতুন মাসের বিল</button>
   </div>
   <div class="card">
     <h4>ডিপোজিট এন্ট্রি করুন</h4>
@@ -112,8 +104,7 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
     <h3>নতুন গ্রাহক যোগ করুন</h3>
     <input id="cId" placeholder="আইডি (যেমন: NET-255)">
     <input id="cName" placeholder="গ্রাহকের নাম">
-    <input id="cPhone" type="tel" placeholder="মোবাইল নম্বর (018...)">
-    <input id="cIntro" placeholder="পরিচিতি / কেয়ার অফ">
+    <input id="cPhone" type="tel" placeholder="মোবাইল নম্বর">
     <input id="cAddr" placeholder="ঠিকানা">
     <select id="cArea"></select>
     <input id="cFee" type="number" placeholder="মাসিক বিল (যেমন: 500)">
@@ -124,11 +115,8 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 
 <div id="pg-last" class="pg">
   <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <h3>সর্বশেষ বিলের রসিদ</h3>
-      <button class="btn btn-o" style="width:auto;padding:6px 10px" onclick="connectBT()">📶 Bluetooth</button>
-    </div>
-    <div id="receiptBox" class="receipt">এখনো কোনো বিল কাটা হয়নি।</div>
+    <h3>সর্বশেষ বিলের রসিদ</h3>
+    <div id="receiptBox" class="receipt" style="margin-top:10px">এখনো কোনো বিল কাটা হয়নি।</div>
     <div class="grid2" style="margin-top:12px">
       <button class="btn btn-p" onclick="window.print()">🖨️ বিল প্রিন্ট</button>
       <a id="smsBtn" class="btn btn-t" href="#">📩 গ্রাহককে SMS</a>
@@ -139,33 +127,57 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 <div id="pg-dep" class="pg"><div class="card"><h3>ডিপোজিট রিপোর্ট</h3><div id="depList" style="margin-top:10px"></div></div></div>
 <div id="pg-notif" class="pg"><div class="card"><h3>নোটিফিকেশন</h3><div id="notifList" style="margin-top:10px"></div></div></div>
 
-<div id="pg-guide" class="pg">
-  <div class="card" style="line-height:1.8">
-    <h3>📖 ব্যবহারের নিয়ম</h3>
-    <p><b>১. নতুন গ্রাহক:</b> নতুন গ্রাহক মেনুতে নাম ও আইডি দিয়ে সেভ করুন।</p>
-    <p><b>২. বিল কাটা:</b> গ্রাহকের নামে ক্লিক করে বিল জমা দিন।</p>
-    <p><b>৩. ব্যাকআপ:</b> সেটিংস থেকে Export চেপে ডেটা কপি রাখুন।</p>
-  </div>
-</div>
-
 <div id="pg-set" class="pg">
   <div class="card">
-    <h3>🔒 সিকিউরিটি সেটিংস</h3>
-    <select id="lockType" onchange="saveLock()">
-      <option value="none">কোনো লক নেই</option>
-      <option value="pass">পিন লক চালু করুন</option>
-    </select>
-    <input type="text" id="setPin" placeholder="নতুন পিন দিন (যেমন: 1234)">
-    <button class="btn btn-p" onclick="saveLock()">সেভ করুন</button>
-  </div>
-  <div class="card">
-    <h3>💾 ডেটা ব্যাকআপ ও রিস্টোর</h3>
-    <div class="grid2">
-      <button class="btn btn-t" onclick="exportData()">📤 Export</button>
+    <h3>💾 ডেটা ব্যাকআপ ও রিসেট</h3>
+    <div class="grid2" style="margin-top:10px">
+      <button class="btn btn-t" onclick="exportData()">📤 Export (কপি)</button>
       <button class="btn btn-o" onclick="importData()">📥 Import</button>
     </div>
-    <textarea id="backupBox" rows="3" placeholder="ব্যাকআপ কোড..." style="margin-top:10px"></textarea>
-    <button class="btn btn-r" style="margin-top:8px" onclick="resetApp()">⚠️ অ্যাপ রিসেট করুন</button>
+    <textarea id="backupBox" rows="3" placeholder="ব্যাকআপ কোড এখানে পেস্ট করুন..." style="margin-top:10px"></textarea>
+    <button class="btn btn-r" style="margin-top:10px" onclick="resetAll()">⚠️ সব ডেটা রিসেট করুন</button>
   </div>
 </div>
 
+<div id="cModal" class="modal" onclick="if(event.target===this)this.style.display='none'">
+  <div class="m-box">
+    <div class="m-hdr"><h4 id="mTitle">গ্রাহকের তথ্য</h4><button onclick="document.getElementById('cModal').style.display='none'" style="background:none;border:none;color:#fff;font-size:18px">✖</button></div>
+    <div class="m-body" id="mBody"></div>
+  </div>
+</div>
+
+<div class="bnav">
+  <button onclick="go('dash')">📊 হোম</button>
+  <button onclick="go('custs')">👥 গ্রাহক</button>
+  <button onclick="go('add')">➕ নতুন</button>
+  <button onclick="go('last')">🧾 রসিদ</button>
+</div>
+
+<script>
+const AREAS = ["এরিয়া ১ - শীলমন্দি বাজার","এরিয়া ২ - উত্তর পাড়া","এরিয়া ৩ - দক্ষিণ পাড়া","এরিয়া ৪ - পূর্ব পাড়া","এরিয়া ৫ - পশ্চিম পাড়া","এরিয়া ৬ - স্কুল রোড","এরিয়া ৭ - মসজিদ মহল্লা","এরিয়া ৮ - নতুন বাজার","এরিয়া ৯ - স্টেশন রোড","এরিয়া ১০ - কলেজ পাড়া","এরিয়া ১১ - অন্যান্য"];
+
+let db;
+try {
+  db = JSON.parse(localStorage.getItem('akashPayV2'));
+} catch(e) { db = null; }
+
+if (!db || !Array.isArray(db.custs)) {
+  db = {
+    bal: 41800, today: 0, depTotal: 0,
+    custs: [{id:"NET-101", name:"মোঃ করিম উদ্দিন", phone:"01811000000", addr:"শীলমন্দি বাজার", area:AREAS[0], fee:500, due:500}],
+    deps: [], notifs: ["অ্যাপ সফলভাবে চালু হয়েছে!"], recents: [],
+    lastReceipt: "এখনো কোনো বিল কাটা হয়নি।", lastPhone: ""
+  };
+}
+
+let currentTab = 'due';
+
+function openMenu() { document.getElementById('sideMenu').style.display = 'block'; }
+function closeMenu(e) { if(e.target.id === 'sideMenu') document.getElementById('sideMenu').style.display = 'none'; }
+
+function saveDB() {
+  localStorage.setItem('akashPayV2', JSON.stringify(db));
+  updateUI();
+}
+
+function go(page) {
