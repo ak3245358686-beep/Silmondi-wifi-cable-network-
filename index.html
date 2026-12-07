@@ -15,7 +15,6 @@ body{background:#f1f5f9;color:#1e293b;padding-bottom:75px}
 .menu{width:270px;background:#fff;height:100%;overflow-y:auto}
 .m-top{background:linear-gradient(135deg,#0f4c81,#0d9488);color:#fff;padding:20px 15px}
 .m-item{padding:13px 18px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:12px;font-size:15px;cursor:pointer}
-.m-item:active{background:#e2e8f0;color:#0f4c81;font-weight:bold}
 .pg{display:none;padding:15px;max-width:520px;margin:auto}.pg.act{display:block}
 .card{background:#fff;border-radius:12px;padding:15px;margin-bottom:12px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
 .bal-card{background:linear-gradient(135deg,#0f4c81,#1e3a8a);color:#fff}
@@ -38,7 +37,6 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 .lock{position:fixed;inset:0;background:#0f4c81;color:#fff;z-index:2000;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
 .bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #cbd5e1;display:flex;z-index:30;box-shadow:0 -2px 8px rgba(0,0,0,.08)}
 .bnav button{flex:1;padding:10px 4px;border:none;background:none;font-size:11px;font-weight:bold;color:#475569;cursor:pointer}
-.bnav button:active{color:#0f4c81;background:#f1f5f9}
 @media print{body *{visibility:hidden}.receipt,.receipt *{visibility:visible}.receipt{position:fixed;left:0;top:0;width:100%;border:none}}
 </style>
 </head>
@@ -146,10 +144,10 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
 <div id="pg-guide" class="pg">
   <div class="card" style="line-height:1.8">
     <h3>📖 অ্যাপ ব্যবহারের সহজ নিয়ম</h3>
-    <p><b>১. নতুন গ্রাহক যোগ:</b> 'নতুন গ্রাহক' মেনুতে গিয়ে নাম, আইডি ও নম্বর দিলে আজকের তারিখসহ সেভ হবে ও নোটিফিকেশন আসবে।</p>
-    <p><b>২. বিল কাটা ও SMS:</b> গ্রাহকের নামে ক্লিক করে 'বিল জমা দিন' চাপলে অটো ব্যালেন্স বাড়বে ও গ্রাহকের নম্বরে মেসেজ পাঠানোর বাটন আসবে।</p>
-    <p><b>৩. ব্লুটুথ প্রিন্ট:</b> মোবাইলের ব্লুটুথ অন করে 'Bluetooth কানেক্ট' চাপুন, প্রিন্টার সিলেক্ট করে 'বিল প্রিন্ট' দিন।</p>
-    <p><b>৪. ডেটা ব্যাকআপ:</b> সেটিংস থেকে 'Export' চেপে সব হিসাব কপি করে রাখুন যাতে কখনো না হারায়।</p>
+    <p><b>১. নতুন গ্রাহক যোগ:</b> নতুন গ্রাহক মেনুতে গিয়ে নাম, আইডি ও নম্বর দিলে আজকের তারিখসহ সেভ হবে ও নোটিফিকেশন আসবে।</p>
+    <p><b>২. বিল কাটা ও SMS:</b> গ্রাহকের নামে ক্লিক করে বিল জমা দিন চাপলে অটো ব্যালেন্স বাড়বে ও গ্রাহকের নম্বরে মেসেজ পাঠানোর বাটন আসবে।</p>
+    <p><b>৩. ব্লুটুথ প্রিন্ট:</b> মোবাইলের ব্লুটুথ অন করে Bluetooth কানেক্ট চাপুন, প্রিন্টার সিলেক্ট করে বিল প্রিন্ট দিন।</p>
+    <p><b>৪. ডেটা ব্যাকআপ:</b> সেটিংস থেকে Export চেপে সব হিসাব কপি করে রাখুন যাতে কখনো না হারায়।</p>
   </div>
 </div>
 
@@ -157,3 +155,5 @@ input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-ra
   <div class="card">
     <h3>🔒 সিকিউরিটি সেটিংস</h3>
     <select id="lockType" onchange="saveLock()">
+      <option value="none">কোনো লক নেই (সরাসরি ওপেন)</option>
+      <option value="pass">পাসওয়ার্ড / প্যাটার্ন লক</option>
