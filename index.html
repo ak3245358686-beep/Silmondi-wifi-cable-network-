@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akash Pay Pro - শীলমন্দি ক্যাবল নেটওয়ার্ক</title>
+<style>
+*{box-sizing:border-box;font-family:sans-serif;margin:0;padding:0}
+body{background:#f1f5f9;color:#1e293b;padding-bottom:70px}
+.hdr{background:linear-gradient(135deg,#0f4c81,#0d9488);color:#fff;padding:15px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.hdr h1{font-size:18px}.hdr small{font-size:11px;opacity:.9;display:block}
+.icon-btn{background:rgba(255,255,255,.15);border:none;color:#fff;padding:8px 12px;border-radius:8px;font-size:18px;cursor:pointer;position:relative}
+.badge{position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;font-size:10px;padding:2px 5px;border-radius:10px}
+.side{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:none}
+.menu{width:270px;background:#fff;height:100%;overflow-y:auto;animation:slide .2s}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+.m-top{background:linear-gradient(135deg,#0f4c81,#0d9488);color:#fff;padding:20px 15px}
+.m-item{padding:13px 18px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:12px;font-size:15px;cursor:pointer}
+.m-item:hover{background:#f8fafc;color:#0f4c81;font-weight:bold}
+.pg{display:none;padding:15px;max-width:520px;margin:auto}.pg.act{display:block}
+.card{background:#fff;border-radius:12px;padding:15px;margin-bottom:12px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.bal-card{background:linear-gradient(135deg,#0f4c81,#1e3a8a);color:#fff}
+.bal-amt{font-size:30px;font-weight:bold;margin:8px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;font-size:14px;cursor:pointer;text-align:center;display:inline-block;text-decoration:none}
+.btn-p{background:#0f4c81;color:#fff}.btn-t{background:#0d9488;color:#fff}.btn-r{background:#ef4444;color:#fff}.btn-o{background:#e2e8f0;color:#1e293b}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin:6px 0 12px;font-size:14px}
+.tabs{display:flex;gap:5px;margin-bottom:10px;overflow-x:auto}
+.tab{flex:1;padding:8px;background:#e2e8f0;border:none;border-radius:8px;font-size:13px;font-weight:bold;cursor:pointer}
+.tab.act{background:#0f4c81;color:#fff}
+.c-row{display:flex;align-items:center;justify-content:space-between;padding:12px;background:#fff;border-radius:10px;margin-bottom:8px;box-shadow:0 1px 4px rgba(0,0,0,.05);cursor:pointer}
+.av{width:38px;height:38px;border-radius:50%;background:#0d9488;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;margin-right:10px;flex-shrink:0}
+.new-tag{background:#22c55e;color:#fff;font-size:10px;padding:2px 6px;border-radius:6px;margin-left:5px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;display:none;align-items:center;justify-content:center;padding:15px}
+.m-box{background:#fff;width:100%;max-width:400px;border-radius:14px;overflow:hidden;max-height:90vh;overflow-y:auto}
+.m-hdr{background:#0f4c81;color:#fff;padding:15px}
+.m-body{padding:15px;font-size:14px;line-height:1.7}
+.receipt{background:#fff;border:1px dashed #334155;padding:15px;font-family:monospace;font-size:13px;line-height:1.5;white-space:pre-wrap}
+.lock{position:fixed;inset:0;background:#0f4c81;color:#fff;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+@media print{body *{visibility:hidden}.receipt,.receipt *{visibility:visible}.receipt{position:fixed;left:0;top:0;width:100%;border:none}}
+</style>
+</head>
+<body>
+
+<div id="lockScreen" class="lock">
+  <h2>🔒 Akash Pay Pro</h2><p style="margin:8px 0 20px">অ্যাপ আনলক করুন</p>
+  <input type="password" id="unlockPin" placeholder="পাসওয়ার্ড / প্যাটার্ন লিখুন" style="max-width:260px;text-align:center">
+  <button class="btn btn-t" style="max-width:260px" onclick="checkUnlock()">আনলক করুন</button>
+  <button id="bioBtn" class="btn btn-o" style="max-width:260px;margin-top:10px;display:none" onclick="bioUnlock()">👆 ফিঙ্গারপ্রিন্ট দিয়ে খুলুন</button>
+</div>
+
+<div class="hdr">
+  <div style="display:flex;align-items:center;gap:10px">
+    <button class="icon-btn" onclick="toggleMenu(true)">☰</button>
+    <div><h1>Akash Pay Pro</h1><small>শীলমন্দি ক্যাবল নেটওয়ার্ক</small></div>
+  </div>
+  <button class="icon-btn" onclick="go('notif')">🔔<span id="nBadge" class="badge">0</span></button>
+</div>
+
+<div id="sideMenu" class="side" onclick="if(event.target===this)toggleMenu(false)">
+  <div class="menu">
+    <div class="m-top"><h3>মো: আকাশ</h3><small>শীলমন্দি ক্যাবল নেটওয়ার্ক (কালেক্টর)</small></div>
+    <div class="m-item" onclick="go('dash')">📊 ড্যাশবোর্ড</div>
+    <div class="m-item" onclick="go('areas')">📍 এরিয়া (১১টি)</div>
+    <div class="m-item" onclick="go('custs')">👥 গ্রাহক তালিকা</div>
+    <div class="m-item" onclick="go('add')">➕ নতুন গ্রাহক যোগ</div>
+    <div class="m-item" onclick="go('last')">🧾 সর্বশেষ বিল ও প্রিন্ট</div>
+    <div class="m-item" onclick="go('dep')">💰 ডিপোজিট রিপোর্ট</div>
+    <div class="m-item" onclick="go('notif')">🔔 নোটিফিকেশন</div>
+    <div class="m-item" onclick="go('guide')">📖 ব্যবহারের নিয়ম</div>
+    <div class="m-item" onclick="go('set')">⚙️ সেটিংস ও ব্যাকআপ</div>
+  </div>
+</div>
+
+<div id="pg-dash" class="pg act">
+  <div class="card bal-card">
+    <small>মোট ব্যালেন্স (অটো হিসাব)</small>
+    <div class="bal-amt">৳<span id="dBal">41800</span></div>
+    <div class="grid2" style="border-top:1px solid rgba(255,255,255,.2);padding-top:10px;margin-top:8px">
+      <div><small>আজকের কালেকশন</small><div style="font-size:18px;font-weight:bold">৳<span id="dToday">0</span></div></div>
+      <div><small>মোট ডিপোজিট</small><div style="font-size:18px;font-weight:bold">৳<span id="dDep">0</span></div></div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-bottom:12px">
+    <button class="btn btn-t" onclick="go('add')">➕ নতুন গ্রাহক</button>
+    <button class="btn btn-p" onclick="addMonthlyBill()">📅 নতুন মাসের বিল যোগ</button>
+  </div>
+  <div class="card">
+    <h4>ডিপোজিট এন্ট্রি করুন</h4>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <input type="number" id="depAmt" placeholder="টাকার পরিমাণ" style="margin:0">
+      <button class="btn btn-p" style="width:110px" onclick="addDeposit()">জমা দিন</button>
+    </div>
+  </div>
+  <div class="card"><h4>সাম্প্রতিক লেনদেন</h4><div id="recentList" style="margin-top:8px;font-size:13px;color:#64748b">কোনো লেনদেন নেই</div></div>
+</div>
+
+<div id="pg-areas" class="pg"><div class="card"><h3>এরিয়া তালিকা</h3><div id="areaList" style="margin-top:10px"></div></div></div>
+
+<div id="pg-custs" class="pg">
+  <input type="text" id="srch" placeholder="🔍 নাম, আইডি বা মোবাইল নম্বর খুঁজুন..." oninput="renderCusts()">
+  <select id="areaFilt" onchange="renderCusts()"><option value="">সকল এরিয়া</option></select>
+  <div class="tabs">
+    <button class="tab act" onclick="setTab('due',this)">বকেয়া</button>
+    <button class="tab" onclick="setTab('paid',this)">পরিশোধ</button>
+    <button class="tab" onclick="setTab('all',this)">সকল</button>
+  </div>
+  <div id="custSummary" style="font-size:13px;font-weight:bold;margin-bottom:8px;color:#0f4c81"></div>
+  <div id="custList"></div>
+</div>
+
+<div id="pg-add" class="pg">
+  <div class="card">
+    <h3>নতুন গ্রাহক যোগ করুন</h3>
+    <input id="cId" placeholder="আইডি (যেমন: NET-255)">
+    <input id="cName" placeholder="গ্রাহকের নাম">
+    <input id="cPhone" type="tel" placeholder="মোবাইল নম্বর (018...)">
+    <input id="cIntro" placeholder="পরিচিতি / কেয়ার অফ">
+    <input id="cAddr" placeholder="ঠিকানা">
+    <select id="cArea"></select>
+    <input id="cFee" type="number" placeholder="মাসিক বিল (যেমন: 500)">
+    <input id="cDue" type="number" placeholder="বর্তমান বকেয়া (যেমন: 500)">
+    <button class="btn btn-t" onclick="saveCustomer()">✅ গ্রাহক সেভ করুন</button>
+  </div>
+</div>
+
+<div id="pg-last" class="pg">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3>সর্বশেষ বিলের রসিদ</h3>
+      <button class="btn btn-o" style="width:auto;padding:6px 10px" onclick="connectBT()">📶 Bluetooth কানেক্ট</button>
+    </div>
+    <div id="receiptBox" class="receipt">এখনো কোনো বিল কাটা হয়নি।</div>
+    <div class="grid2" style="margin-top:12px">
+      <button class="btn btn-p" onclick="printReceipt()">🖨️ বিল প্রিন্ট</button>
+      <a id="smsBtn" class="btn btn-t" href="#">📩 গ্রাহককে SMS</a>
+    </div>
+  </div>
+</div>
+
+<div id="pg-dep" class="pg"><div class="card"><h3>ডিপোজিট রিপোর্ট</h3><div id="depList" style="margin-top:10px"></div></div></div>
+<div id="pg-notif" class="pg"><div class="card"><h3>নোটিফিকেশন (নতুন গ্রাহক ও বিল)</h3><div id="notifList" style="margin-top:10px"></div></div></div>
+
+<div id="pg-guide" class="pg">
+  <div class="card" style="line-height:1.8">
+    <h3>📖 অ্যাপ ব্যবহারের সহজ নিয়ম</h3>
+    <p><b>১. নতুন গ্রাহক যোগ:</b> 'নতুন গ্রাহক' মেনুতে গিয়ে নাম, আইডি ও নম্বর দিলে আজকের তারিখসহ সেভ হবে ও নোটিফিকেশন আসবে।</p>
+    <p><b>২. বিল কাটা ও SMS:</b> গ্রাহকের নামে ক্লিক করে 'বিল জমা দিন' চাপলে অটো ব্যালেন্স বাড়বে ও গ্রাহকের নম্বরে মেসেজ পাঠানোর বাটন আসবে।</p>
+    <p><b>৩. ব্লুটুথ প্রিন্ট:</b> মোবাইলের ব্লুটুথ অন করে 'Bluetooth কানেক্ট' চাপুন, প্রিন্টার সিলেক্ট করে 'বিল প্রিন্ট' দিন।</p>
+    <p><b>৪. ডেটা ব্যাকআপ:</b> সেটিংস থেকে 'Export' চেপে সব হিসাব কপি করে রাখুন যাতে কখনো না হারায়।</p>
+  </div>
+</div>
+
+<div id="pg-set" class="pg">
+  <div class="card">
+    <h3>🔒 সিকিউরিটি সেটিংস</h3>
+    <select id="lockType" onchange="saveLock()">
+      <option value="none">কোনো লক নেই (সরাসরি ওপেন)</option>
+      <option value="pass">পাসওয়ার্ড / প্যাটার্ন লক</option>
+      <option value="bio">ফিঙ্গারপ্রিন্ট (Biometric) লক</option>
+    </select>
